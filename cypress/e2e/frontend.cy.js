@@ -2,26 +2,9 @@ import CadastroPage from '../pages/CadastroPage';
 import LoginPage from '../pages/LoginPage';
 import HomePage from '../pages/HomePage';
 import { buildUser } from '../support/testData';
+import { registrarUsuario } from '../support/testDataRegistry';
 
 describe('ServeRest Frontend', () => {
-  let usersToDelete;
-  let productsToDelete;
-
-  beforeEach(() => {
-    usersToDelete = [];
-    productsToDelete = [];
-  });
-
-  afterEach(() => {
-    cy.wrap(productsToDelete).each(({ token, id }) => {
-      cy.deleteProduct(token, id);
-    });
-
-    cy.wrap(usersToDelete).each((userId) => {
-      cy.deleteUser(userId);
-    });
-  });
-
   it('realiza cadastro positivo de usuario pela tela publica', () => {
     const { nome, email, password } = buildUser();
 
@@ -31,13 +14,14 @@ describe('ServeRest Frontend', () => {
     cy.location('pathname').should('eq', '/cadastrarusuarios');
     CadastroPage.campoEmail().should('have.value', email);
 
+    // O usuario nasceu pela interface, entao o id vem da API para permitir a limpeza.
     const consultaPorEmail = `${Cypress.env('apiUrl')}/usuarios?email=${encodeURIComponent(email)}`;
 
     cy.request('GET', consultaPorEmail).then((response) => {
       expect(response.status).to.eq(200);
       expect(response.body.quantidade).to.eq(1);
       expect(response.body.usuarios[0].nome).to.eq(nome);
-      usersToDelete.push(response.body.usuarios[0]._id);
+      registrarUsuario(response.body.usuarios[0]._id);
     });
   });
 
@@ -49,26 +33,18 @@ describe('ServeRest Frontend', () => {
   });
 
   it('pesquisa produto dinamico e adiciona item na lista de compras', () => {
-    cy.createUser({ administrador: 'true' }).then((admin) => {
-      usersToDelete.push(admin.id);
+    // O produto e criado por um administrador via API, mas a navegacao usa um usuario
+    // comum: administradores caem em /admin/home, que nao tem busca nem lista de compras.
+    cy.provisionarProduto().then(({ product }) => {
+      cy.createUser().then((cliente) => {
+        cy.loginFrontend(cliente.email, cliente.password);
 
-      cy.loginApi(admin.email, admin.password).then((token) => {
-        cy.createProduct(token).then((product) => {
-          productsToDelete.push({ token, id: product.id });
+        HomePage.logoutVisivel();
+        HomePage.pesquisar(product.nome).adicionarNaListaDeCompras(product.nome);
 
-          cy.createUser().then((customer) => {
-            usersToDelete.push(customer.id);
-
-            cy.loginFrontend(customer.email, customer.password);
-
-            HomePage.logoutVisivel();
-            HomePage.pesquisar(product.nome).adicionarNaListaDeCompras(product.nome);
-
-            cy.location('pathname').should('eq', '/minhaListaDeProdutos');
-            cy.get('[data-testid="shopping-cart-product-name"]').should('contain', product.nome);
-            cy.contains('button', 'Adicionar no carrinho').should('be.visible');
-          });
-        });
+        cy.location('pathname').should('eq', '/minhaListaDeProdutos');
+        cy.get('[data-testid="shopping-cart-product-name"]').should('contain', product.nome);
+        cy.contains('button', 'Adicionar no carrinho').should('be.visible');
       });
     });
   });
