@@ -1,0 +1,10 @@
+# Normaliza as quebras de linha para LF em qualquer sistema operacional.
+# Sem isso, o checkout no Windows converte para CRLF e o `npm run format:check`
+# falha, ja que o Prettier espera LF (endOfLine: "lf", o padrao).
+* text=auto eol=lf
+
+# Arquivos binarios nao devem sofrer conversao.
+*.png binary
+*.jpg binary
+*.zip binary
+*.ico binary
