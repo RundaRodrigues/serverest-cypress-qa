@@ -1,0 +1,8 @@
+node_modules/
+package-lock.json
+.cypress-cache/
+dist-*/
+cypress/screenshots/
+cypress/videos/
+cypress/downloads/
+*.zip
