@@ -8,7 +8,7 @@
     "test:e2e": "cypress run --spec cypress/e2e/frontend.cy.js",
     "test:api": "cypress run --spec cypress/e2e/api.cy.js",
     "cy:open": "cypress open",
-    "lint": "eslint cypress --ext .js",
+    "lint": "eslint . --ext .js",
     "format": "prettier --write \"**/*.{js,json,md}\"",
     "format:check": "prettier --check \"**/*.{js,json,md}\""
   },

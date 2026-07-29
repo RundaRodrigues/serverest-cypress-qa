@@ -42,11 +42,6 @@ cria um produto dinamico, pesquisa esse produto no frontend e remove a massa ao 
 - ESLint para padronizacao estatica
 - Prettier para formatacao consistente
 
-## Integracao continua
-
-O workflow `.github/workflows/cypress.yml` executa `npm ci`, `npm run lint` e `npm test`
-em pushes, pull requests e execucoes manuais pelo GitHub Actions.
-
 ## Pre-requisitos
 
 - Node.js 18 ou superior
@@ -104,8 +99,8 @@ npm run format
 
 ## Integracao continua
 
-O workflow `.github/workflows/cypress.yml` roda no GitHub Actions a cada push e pull
-request, executando lint, verificacao de formatacao e a suite completa.
+O workflow `.github/workflows/cypress.yml` roda no GitHub Actions a cada push, pull request
+e execucao manual, executando `npm ci`, `npm run lint`, `npm run format:check` e `npm test`.
 
 ## Estrutura
 
@@ -127,6 +122,7 @@ cypress/
     testData.js
 cypress.config.js
 .eslintrc.json
+.eslintignore
 .prettierrc
 .prettierignore
 package.json
