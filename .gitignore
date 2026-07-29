@@ -1,4 +1,10 @@
 node_modules/
+
+# Configuracao local de ambiente; use .env.example como referencia
+.env
+.env.*
+!.env.example
+
 .cypress-cache/
 dist-*/
 cypress/screenshots/

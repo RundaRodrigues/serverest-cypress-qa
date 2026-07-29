@@ -3,7 +3,7 @@ const timestamp = () => `${Date.now()}${Cypress._.random(1000, 9999)}`;
 export const buildUser = (overrides = {}) => ({
   nome: `QA Senior ${timestamp()}`,
   email: `qa.senior.${timestamp()}@example.com`,
-  password: 'Senha@123',
+  password: Cypress.env('userPassword'),
   administrador: 'false',
   ...overrides
 });
