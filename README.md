@@ -1,50 +1,66 @@
-# Teste Técnico - Senior QA Tester
+# Teste Tecnico - Senior QA Tester
 
-Suíte de automação em Cypress para a aplicação [ServeRest](https://github.com/ServeRest/ServeRest).
+Suite de automacao em Cypress para a aplicacao ServeRest.
 
 - Frontend: https://front.serverest.dev/
 - API: https://serverest.dev/
 
 ## Escopo
 
-O projeto contém 6 cenários automatizados:
+O projeto contem 6 cenarios automatizados:
 
-- 3 cenários E2E em [`cypress/e2e/frontend.cy.js`](cypress/e2e/frontend.cy.js)
-- 3 cenários de API em [`cypress/e2e/api.cy.js`](cypress/e2e/api.cy.js)
+- 3 cenarios E2E em `cypress/e2e/frontend.cy.js`
+- 3 cenarios de API em `cypress/e2e/api.cy.js`
 
-Cada bloco cobre um fluxo distinto da aplicação, com casos positivos e negativos onde
-fizer sentido (cadastro válido x login inválido, criação de usuário/produto x rejeição
-de email duplicado e de produto excluído).
+Os cenarios cobrem fluxos distintos da aplicacao, com casos positivos e negativos quando
+aplicavel:
 
-Os testes usam massa de dados dinâmica (`cypress/support/testData.js`) para usuários e
-produtos temporários — nenhuma credencial fixa ou pessoal é usada, e cada teste limpa os
-dados que criou (`cy.deleteUser` / `cy.deleteProduct`).
+- Cadastro publico de usuario pelo frontend
+- Login invalido pelo frontend
+- Pesquisa de produto dinamico e adicao na lista de compras
+- Criacao e consulta de usuario via API
+- Rejeicao de email duplicado via API
+- Criacao, consulta e remocao de produto via API
 
-## Padrões de projeto adotados
+## Massa de dados e limpeza
 
-- **Page Object Model** (`cypress/pages/`) encapsula os seletores e ações de cada tela do
-  frontend (`CadastroPage`, `LoginPage`, `HomePage`), mantendo os specs focados no
-  comportamento esperado.
-- **Custom Commands** (`cypress/support/commands.js`) encapsulam chamadas de API
-  reutilizáveis (criar/excluir usuário e produto, login via API) e a ação de login pelo
-  frontend, delegando para os Page Objects.
-- **Builders de massa de dados** (`cypress/support/testData.js`) geram usuários e
-  produtos únicos por execução, evitando colisão de dados entre execuções.
+Os testes usam builders em `cypress/support/testData.js` para gerar usuarios e produtos
+unicos a cada execucao.
 
-## Pré-requisitos
+Os IDs criados durante os testes sao armazenados em listas temporarias e limpos em
+`afterEach`. Assim, mesmo quando uma assercao falha no meio do fluxo, a suite ainda tenta
+remover os dados criados.
+
+O E2E de produto nao depende de produto fixo do ambiente: ele cria um administrador via API,
+cria um produto dinamico, pesquisa esse produto no frontend e remove a massa ao final.
+
+## Padroes adotados
+
+- Page Object Model em `cypress/pages/`
+- Custom Commands em `cypress/support/commands.js`
+- Builders de massa em `cypress/support/testData.js`
+- ESLint para padronizacao estatica
+- Prettier para formatacao consistente
+
+## Integracao continua
+
+O workflow `.github/workflows/cypress.yml` executa `npm ci`, `npm run lint` e `npm test`
+em pushes, pull requests e execucoes manuais pelo GitHub Actions.
+
+## Pre-requisitos
 
 - Node.js 18 ou superior
 - npm
 
-## Instalação
+## Instalacao
 
 ```bash
 npm install
 ```
 
-## Execução
+## Execucao
 
-Executar toda a suíte:
+Executar toda a suite:
 
 ```bash
 npm test
@@ -68,22 +84,35 @@ Abrir o Cypress em modo interativo:
 npm run cy:open
 ```
 
-Rodar o lint:
+Rodar lint:
 
 ```bash
 npm run lint
 ```
 
-## Integração contínua
+Validar formatacao:
 
-O workflow [`.github/workflows/cypress.yml`](.github/workflows/cypress.yml) executa lint
-e a suíte completa a cada push e pull request via GitHub Actions.
+```bash
+npm run format:check
+```
+
+Formatar arquivos:
+
+```bash
+npm run format
+```
+
+## Integracao continua
+
+O workflow `.github/workflows/cypress.yml` roda no GitHub Actions a cada push e pull
+request, executando lint, verificacao de formatacao e a suite completa.
 
 ## Estrutura
 
 ```text
-.github/workflows/
-  cypress.yml
+.github/
+  workflows/
+    cypress.yml
 cypress/
   e2e/
     api.cy.js
@@ -98,12 +127,17 @@ cypress/
     testData.js
 cypress.config.js
 .eslintrc.json
+.prettierrc
+.prettierignore
 package.json
+package-lock.json
 README.md
 ```
 
-## Observações
+## Observacoes
 
-- A pasta `node_modules` não deve ser enviada em um eventual `.zip` do repositório.
-- Screenshots e vídeos gerados pelo Cypress são ignorados pelo Git.
-- A suíte depende da disponibilidade dos ambientes públicos do ServeRest.
+- A pasta `node_modules` nao deve ser enviada em um arquivo `.zip`.
+- Screenshots, videos, downloads, cache local do Cypress e zips sao ignorados pelo Git.
+- A suite depende da disponibilidade dos ambientes publicos `front.serverest.dev` e
+  `serverest.dev`; os timeouts foram configurados para reduzir falhas por oscilacao externa.
+- Nenhuma credencial pessoal ou informacao sensivel foi incluida.
